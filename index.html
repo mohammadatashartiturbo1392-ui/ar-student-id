@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AR Demo - Smart Student ID</title>
+
+  <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/ar.js@3.4.7/aframe/build/aframe-ar.js"></script>
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      font-family: Tahoma, sans-serif;
+      background: #000;
+    }
+
+    #overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    #statusBox {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      left: 14px;
+      background: rgba(15, 23, 42, 0.82);
+      color: #fff;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 14px;
+      text-align: center;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+    }
+
+    #panel {
+      position: absolute;
+      right: 14px;
+      left: 14px;
+      bottom: 90px;
+      background: rgba(15, 23, 42, 0.82);
+      color: #fff;
+      border-radius: 16px;
+      padding: 14px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+    }
+
+    #panelTitle {
+      color: #93c5fd;
+      font-size: 16px;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    #panelText {
+      font-size: 14px;
+      line-height: 1.9;
+      color: #e5e7eb;
+    }
+
+    #actions {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .action-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 8px;
+      color: white;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.20);
+    }
+
+    .blue { background: #2563eb; }
+    .green { background: #10b981; }
+    .orange { background: #f59e0b; }
+    .red { background: #ef4444; }
+    .slate { background: #475569; }
+
+    a-scene {
+      position: fixed !important;
+      inset: 0;
+      width: 100vw !important;
+      height: 100vh !important;
+    }
+  </style>
+</head>
+<body>
+  <div id="overlay">
+    <div id="statusBox">دوربین را به سمت مارکر بگیر 🔍</div>
+
+    <div id="panel">
+      <div id="panelTitle">پروفایل نمونه</div>
+      <div id="panelText">
+        این فقط نسخه تستی AR است.<br>
+        اگر درست کار کرد، مرحله بعد آن را روی کارت واقعی دانش‌آموز می‌بریم ✅
+      </div>
+    </div>
+
+    <div id="actions">
+      <button id="btnProfile" class="action-btn blue">پروفایل</button>
+      <button id="btnGrades" class="action-btn green">نمرات</button>
+      <button id="btnAttendance" class="action-btn orange">حضور</button>
+      <button id="btnAbout" class="action-btn red">درباره</button>
+      <button id="btnSpin" class="action-btn slate">چرخش</button>
+    </div>
+  </div>
+
+  <a-scene
+    embedded
+    vr-mode-ui="enabled: false"
+    renderer="logarithmicDepthBuffer: true; antialias: true;"
+    arjs="trackingMethod: best; sourceType: webcam; debugUIEnabled: false;"
+  >
+    <a-marker
+      id="hiroMarker"
+      preset="hiro"
+      smooth="true"
+      smoothCount="10"
+      smoothTolerance="0.01"
+      smoothThreshold="5"
+    >
+      <a-entity id="computerRoot" position="0 0 0" rotation="0 0 0" scale="0.01 0.01 0.01">
+
+        <!-- Monitor Frame -->
+        <a-box position="0 0.58 0" width="1.08" height="0.70" depth="0.06" color="#1e293b"></a-box>
+
+        <!-- Screen -->
+        <a-plane id="screenPlane" position="0 0.58 0.035" width="0.90" height="0.50" color="#081018"></a-plane>
+        <a-plane id="screenGlow" position="0 0.58 0.036" width="0.94" height="0.54" color="#38bdf8" material="opacity: 0.08"></a-plane>
+
+        <!-- Screen Text -->
+        <a-text id="modeText" value="PROFILE" align="center" color="#7dd3fc" width="2.2" position="0 0.74 0.04"></a-text>
+        <a-text id="infoText1" value="MOHAMMAD ATA" align="center" color="#ffffff" width="2.0" position="0 0.61 0.04"></a-text>
+        <a-text id="infoText2" value="CLASS 7A" align="center" color="#cbd5e1" width="1.8" position="0 0.53 0.04"></a-text>
+        <a-text id="infoText3" value="ID ATA-001" align="center" color="#93c5fd" width="1.8" position="0 0.45 0.04"></a-text>
+
+        <!-- Stand -->
+        <a-cylinder position="0 0.21 0" radius="0.05" height="0.18" color="#94a3b8"></a-cylinder>
+        <a-box position="0 0.09 0.02" width="0.34" height="0.03" depth="0.24" color="#cbd5e1"></a-box>
+
+        <!-- Keyboard -->
+        <a-box position="0 -0.10 0.30" width="0.82" height="0.05" depth="0.30" color="#e2e8f0"></a-box>
+        <a-box position="-0.22 -0.07 0.33" width="0.12" height="0.008" depth="0.03" color="#94a3b8"></a-box>
+        <a-box position="-0.07 -0.07 0.33" width="0.12" height="0.008" depth="0.03" color="#94a3b8"></a-box>
+        <a-box position="0.08 -0.07 0.33" width="0.12" height="0.008" depth="0.03" color="#94a3b8"></a-box>
+        <a-box position="0.23 -0.07 0.33" width="0.12" height="0.008" depth="0.03" color="#94a3b8"></a-box>
+
+        <!-- PC Case -->
+        <a-box position="0.74 0.24 0" width="0.28" height="0.58" depth="0.34" color="#334155"></a-box>
+        <a-sphere id="powerLed" position="0.83 0.02 0.18" radius="0.025" color="#111827"></a-sphere>
+
+      </a-entity>
+    </a-marker>
+
+    <a-entity camera></a-entity>
+  </a-scene>
+
+  <script src="./app.js"></script>
+</body>
+</html>
